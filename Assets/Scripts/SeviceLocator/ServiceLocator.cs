@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEditor;
+#if UNITY_EDITOR
+using UnityEditor; // only the editor-only [MenuItem]s at the bottom use it; unguarded, player builds fail to compile
+#endif
 using UnityEngine;
 using UnityEngine.SceneManagement;
 

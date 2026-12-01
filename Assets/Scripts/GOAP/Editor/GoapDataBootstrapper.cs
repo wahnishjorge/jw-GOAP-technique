@@ -5,9 +5,11 @@ using UnityEngine;
 
 namespace GoapSystem
 {
-    // One-click migration helper: recreates the exact belief/action/goal/strategy set that used
-    // to be hard-coded in GoapAgent.SetupBeliefs()/SetupActions()/SetupGoals() as GOAP Data
-    // ScriptableObject assets, then wires them onto every GoapAgent in the currently open scene.
+    // One-click setup: (re)creates the NPC profile's default belief/action/goal/strategy set as
+    // GOAP Data ScriptableObject assets, then wires them onto every GoapAgent in the open scene.
+    // It started as the set that used to be hard-coded in GoapAgent.SetupBeliefs()/SetupActions()/
+    // SetupGoals(), and now matches the NPC demo's current design (Work, Break Area, Sleep at Home,
+    // Sleepiness). Keep it in sync when you tune those assets: re-running it writes these values.
     //
     // This exists purely to save you from clicking through ~35 "Create > GOAP > ..." menu items
     // by hand and dragging references between them. It uses Unity's own SerializedObject API to
@@ -15,9 +17,9 @@ namespace GoapSystem
     // Inspector — nothing here bypasses Unity's normal asset serialization.
     //
     // Safe to run more than once: it looks for existing assets by name/type before creating new
-    // ones, so re-running after tweaking a value won't duplicate assets (though it WILL overwrite
-    // the default "NPC" Profile's belief/action/goal lists, and reassign every scene GoapAgent's
-    // Profile field to it, each time).
+    // ones, so re-running won't duplicate assets. It resets the fields of the assets it defines,
+    // merges them into the "NPC" Profile's lists (keeping any other entries), and reassigns every
+    // scene GoapAgent's Profile field to it.
     public static class GoapDataBootstrapper
     {
         const string RootFolder = "Assets/GOAP";
@@ -27,6 +29,8 @@ namespace GoapSystem
         const string GoalsFolder = RootFolder + "/Goals";
         const string ProfilesFolder = RootFolder + "/Profiles";
         const string DefaultProfileName = "NPC";
+        const string NpcProfileFolder = ProfilesFolder + "/" + DefaultProfileName;
+        const string NpcGoalsFolder = NpcProfileFolder + "/Goals";
 
         [MenuItem("GOAP/Generate Default Agent Data (Beliefs, Actions, Goals)")]
         public static void Generate()
@@ -63,6 +67,10 @@ namespace GoapSystem
                 AssetDatabase.CreateFolder(RootFolder, "Goals");
             if (!AssetDatabase.IsValidFolder(ProfilesFolder))
                 AssetDatabase.CreateFolder(RootFolder, "Profiles");
+            if (!AssetDatabase.IsValidFolder(NpcProfileFolder))
+                AssetDatabase.CreateFolder(ProfilesFolder, DefaultProfileName);
+            if (!AssetDatabase.IsValidFolder(NpcGoalsFolder))
+                AssetDatabase.CreateFolder(NpcProfileFolder, "Goals");
         }
 
         static T CreateOrLoad<T>(string folder, string assetName) where T : ScriptableObject
@@ -183,10 +191,15 @@ namespace GoapSystem
             map["AgentIsHealthy"] = Stat("AgentIsHealthy", GoapStat.Health, GoapComparison.GreaterOrEqual, 50);
             map["AgentStaminaLow"] = Stat("AgentStaminaLow", GoapStat.Stamina, GoapComparison.LessThan, 10);
             map["AgentIsRested"] = Stat("AgentIsRested", GoapStat.Stamina, GoapComparison.GreaterOrEqual, 50);
+            map["AgentWellSlept"] = Stat("AgentWellSlept", GoapStat.Sleepiness, GoapComparison.LessThan, 75);
             map["AgentAtWorkPlace"] = Location("AgentAtWorkPlace", GoapAgent.LocationSlot.WorkPlace);
-            map["AgentAtHome"] = Location("AgentAtHome", GoapAgent.LocationSlot.Home);
-            map["AgentAtRestingPosition"] = Location("AgentAtRestingPosition", GoapAgent.LocationSlot.RestingPosition);
-            map["AgentAtFoodShack"] = Location("AgentAtFoodShack", GoapAgent.LocationSlot.FoodShack);
+            // Wide on purpose: breaks are allowed anywhere around work, not just on the work spot.
+            map["AgentNearWorkPlace"] = Location("AgentNearWorkPlace", GoapAgent.LocationSlot.WorkPlace, range: 10f);
+            // These three gate stat regeneration, so they must match GoapAgent.StatRegenRange (1.5m):
+            // wider, and the planner would think the agent had arrived while its stats weren't refilling.
+            map["AgentAtHome"] = Location("AgentAtHome", GoapAgent.LocationSlot.Home, range: 1.5f);
+            map["AgentAtRestingPosition"] = Location("AgentAtRestingPosition", GoapAgent.LocationSlot.RestingPosition, range: 1.5f);
+            map["AgentAtFoodShack"] = Location("AgentAtFoodShack", GoapAgent.LocationSlot.FoodShack, range: 1.5f);
             map["PlayerInChaseRange"] = SensorBelief("PlayerInChaseRange", GoapAgent.SensorSlot.Chase);
             map["PlayerInAttackRange"] = SensorBelief("PlayerInAttackRange", GoapAgent.SensorSlot.Attack);
             map["AttackingPlayer"] = Constant("AttackingPlayer", false, combatOnly: true);
@@ -243,6 +256,7 @@ namespace GoapSystem
             map["Move_ToHome"] = MoveTo("Move_ToHome", GoapAgent.LocationSlot.Home);
             map["Move_ToRestingPosition"] = MoveTo("Move_ToRestingPosition", GoapAgent.LocationSlot.RestingPosition);
             map["Idle_Rest"] = Idle("Idle_Rest", 5);
+            map["Idle_Sleep"] = Idle("Idle_Sleep", 8);
             map["Move_ChasePlayer"] = MoveToSensor("Move_ChasePlayer", GoapAgent.SensorSlot.Chase);
             map["Attack_AttackPlayer"] = Attack("Attack_AttackPlayer");
 
@@ -255,11 +269,14 @@ namespace GoapSystem
         {
             var list = new List<ActionDefinition>();
 
+            // `name` is the asset's file name; `displayName` (what the node editor, HUD and logs
+            // show) defaults to it but can differ for assets that were renamed after creation.
             ActionDefinition Action(string name, StrategyDefinition strategy, float cost,
-                BeliefDefinition[] preconditions, BeliefDefinition[] effects, bool combatOnly = false)
+                BeliefDefinition[] preconditions, BeliefDefinition[] effects, bool combatOnly = false,
+                string displayName = null)
             {
                 var asset = CreateOrLoad<ActionDefinition>(ActionsFolder, name);
-                SetString(asset, "actionName", name);
+                SetString(asset, "actionName", displayName ?? name);
                 SetFloat(asset, "cost", cost);
                 SetObjectRef(asset, "strategy", strategy);
                 SetObjectList(asset, "preconditions", preconditions);
@@ -281,13 +298,16 @@ namespace GoapSystem
 
             Action("MoveToHome", s["Move_ToHome"], 1, new BeliefDefinition[0], new[] { b["AgentAtHome"] });
 
-            Action("MoveFromWorkPlaceToRestArea", s["Move_ToRestingPosition"], 2,
-                new[] { b["AgentAtWorkPlace"] }, new[] { b["AgentAtRestingPosition"] });
+            // Quick stamina break at the Break Area next to work. Only possible while near work, and
+            // cheaper than going home (2 vs 3), so the agent keeps working instead of leaving.
+            Action("MoveFromWorkPlaceToRestArea", s["Move_ToRestingPosition"], 1,
+                new[] { b["AgentNearWorkPlace"] }, new[] { b["AgentAtRestingPosition"] }, displayName: "MoveToBreakArea");
 
-            Action("MoveFromHomeToRestArea", s["Move_ToRestingPosition"], 1,
-                new[] { b["AgentAtHome"] }, new[] { b["AgentAtRestingPosition"] });
+            Action("Rest", s["Idle_Rest"], 1, new[] { b["AgentAtRestingPosition"] }, new[] { b["AgentIsRested"] },
+                displayName: "TakeBreak");
 
-            Action("Rest", s["Idle_Rest"], 1, new[] { b["AgentAtRestingPosition"] }, new[] { b["AgentIsRested"] });
+            // The only thing that clears Sleepiness, so breaks can't replace going home forever.
+            Action("Sleep", s["Idle_Sleep"], 2, new[] { b["AgentAtHome"] }, new[] { b["AgentIsRested"], b["AgentWellSlept"] });
 
             Action("ChasePlayer", s["Move_ChasePlayer"], 1,
                 new[] { b["PlayerInChaseRange"] }, new[] { b["PlayerInAttackRange"] }, combatOnly: true);
@@ -304,9 +324,10 @@ namespace GoapSystem
         {
             var list = new List<GoalDefinition>();
 
-            GoalDefinition Goal(string name, float priority, BeliefDefinition[] desiredEffects, bool combatOnly = false)
+            GoalDefinition Goal(string name, float priority, BeliefDefinition[] desiredEffects, bool combatOnly = false,
+                string folder = GoalsFolder)
             {
-                var asset = CreateOrLoad<GoalDefinition>(GoalsFolder, name);
+                var asset = CreateOrLoad<GoalDefinition>(folder, name);
                 SetString(asset, "goalName", name);
                 SetFloat(asset, "priority", priority);
                 SetObjectList(asset, "desiredEffects", desiredEffects);
@@ -320,6 +341,11 @@ namespace GoapSystem
             Goal("KeepHealthUp", 2, new[] { b["AgentIsHealthy"] });
             Goal("KeepStaminaUp", 2, new[] { b["AgentIsRested"] });
             Goal("SeekAndDestroy", 3, new[] { b["AttackingPlayer"] }, combatOnly: true);
+
+            // NPC-specific goals, created from the node editor's NPC tab, so they live in the
+            // Profile's own subfolder.
+            Goal("Work", 2, new[] { b["AgentAtWorkPlace"] }, folder: NpcGoalsFolder);
+            Goal("GetSomeSleep", 2.5f, new[] { b["AgentWellSlept"] }, folder: NpcGoalsFolder);
 
             return list;
         }
