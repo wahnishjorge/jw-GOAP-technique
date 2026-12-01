@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09ab35136ee6cfa4f83d2ad08b5a8c43, type: 3}
+  m_Name: Sleep
+  m_EditorClassIdentifier: Assembly-CSharp::GoapSystem.Data.ActionDefinition
+  actionName: Sleep
+  cost: 2
+  strategy: {fileID: 11400000, guid: 0ec6daa1a6506e245bd0fd9d9dfcef1d, type: 2}
+  preconditions:
+  - {fileID: 11400000, guid: 3bbfc082d3c559e499f0f72d6bfd4e4b, type: 2}
+  effects:
+  - {fileID: 11400000, guid: 83f379f3546774a429c782554ddbfbb9, type: 2}
+  - {fileID: 11400000, guid: 733ee06b11fa1f94ab03637037993e04, type: 2}
+  combatOnly: 0

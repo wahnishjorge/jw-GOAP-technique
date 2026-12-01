@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54c35ba29265ed142aa26eea8e804eda, type: 3}
+  m_Name: GraphLayout
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::GoapSystem.GoapGraphLayout
+  entries:
+  - guid: 3e1c23990ed8610408a554e30125142d
+    x: 2665
+    y: 0
+  - guid: cba40907d02847a4eaa1a435aef53a28
+    x: 2665
+    y: 105
+  - guid: e9014cdefa3098540b954b5d6538f18e
+    x: 2665
+    y: 206
+  - guid: f546f2f006efaa545a7bc9dc2ad22103
+    x: 2665
+    y: 307
+  - guid: 3a27da0ccf1448344ad617017072998a
+    x: 2665
+    y: 408
+  - guid: 9be7b8cf5d930724b803a0506739191c
+    x: 2314
+    y: 0
+  - guid: 5a5285a8f4d1d1842bfa2ea17da51d72
+    x: 2314
+    y: 105
+  - guid: 83f379f3546774a429c782554ddbfbb9
+    x: 2314
+    y: 206
+  - guid: 6af20d17989fd5a40a0355ff73057d8d
+    x: 2314
+    y: 307
+  - guid: 478648894f4cda346b311f74cfc16c68
+    x: 2314
+    y: 408
+  - guid: 8809ddbaacbeabd4a87565dd369aaa86
+    x: 1993
+    y: 0
+  - guid: d5a13736aad03904296350672a3ff41d
+    x: 1993
+    y: 129
+  - guid: 135e59677a51d6c4c876e435cd7812d5
+    x: 1993
+    y: 254
+  - guid: 8bb699dd5a3576b4cbd16dec4af93989
+    x: 1993
+    y: 379
+  - guid: 4946f18783d696b43ae31e1be7f80b5c
+    x: 1993
+    y: 504
+  - guid: 02c07582543ba9a4dba9c3357cbf8a81
+    x: 1623
+    y: 12
+  - guid: 6f84c6f084eba744291cdc9002e8d3f5
+    x: 1623
+    y: 117
+  - guid: 97e04eec6decd6040b7ab06605024348
+    x: 1623
+    y: 218
+  - guid: 4b723fa46bfb7eb4dad0a042b66b7e79
+    x: 1623
+    y: 319
+  - guid: f259023b24a53694d99853caa0001d44
+    x: 1623
+    y: 420
+  - guid: ba21e8ef81fbfb54cbde57ad94bd718b
+    x: 1623
+    y: 521
+  - guid: 93a916f22bb5d3b49ba83bec616b6ef8
+    x: 1623
+    y: 622
+  - guid: 40e37ee25625877498615888143931de
+    x: 1623
+    y: 723
+  - guid: 51eb45b8c77b812419cf6351bb8dbbf2
+    x: 1263
+    y: 0
+  - guid: 67264f7b1796c1443af755e7d0e0e5aa
+    x: 1263
+    y: 206
+  - guid: 28207170d1cb60a41a6a11d61744ae2d
+    x: 1263
+    y: 408
+  - guid: 5274e03c29c2eb2449888989893c1154
+    x: 1263
+    y: 533
+  - guid: d4b2770d89602a246be5f1d2f9ef3784
+    x: 894
+    y: 12
+  - guid: 7bb93295df35eba408384f68a50488fc
+    x: 894
+    y: 117
+  - guid: f057145666f0cdf42b8a789de2dd45f7
+    x: 894
+    y: 218.5
+  - guid: 3bbfc082d3c559e499f0f72d6bfd4e4b
+    x: 894
+    y: 420
+  - guid: 5d1926ce6f5ff4349b35159c701fedd2
+    x: 894
+    y: 521
+  - guid: 935668e3703c0a448b6e06ff7d6a301c
+    x: 894
+    y: 622
+  - guid: 723d57bc32ab52c498caac90160dc25d
+    x: 596
+    y: 408
+  - guid: 462573c8031cf284b8389fa5db277a07
+    x: 596
+    y: 610
+  - guid: 2597cdc6c44f33c4486f32589fcfda7d
+    x: 316
+    y: 420.5
+  - guid: 1eb9dcd6061856f4594df8937418d98e
+    x: 316
+    y: 622.5
+  - guid: 7f0c416ae59321f44ab04bfb3d3b348c
+    x: 0
+    y: 0
+  - guid: aef42b367bb76ca499afb9d2f93799e7
+    x: 0
+    y: 101
+  - guid: 74f6cb5f47565404baf079d9c9c905be
+    x: 0
+    y: 202

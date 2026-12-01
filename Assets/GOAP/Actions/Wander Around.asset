@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09ab35136ee6cfa4f83d2ad08b5a8c43, type: 3}
+  m_Name: Wander Around
+  m_EditorClassIdentifier: Assembly-CSharp::GoapSystem.Data.ActionDefinition
+  actionName: Wander Around
+  cost: 1
+  strategy: {fileID: 11400000, guid: 40e37ee25625877498615888143931de, type: 2}
+  preconditions: []
+  effects:
+  - {fileID: 11400000, guid: 478648894f4cda346b311f74cfc16c68, type: 2}
+  combatOnly: 0
